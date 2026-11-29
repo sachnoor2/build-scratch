@@ -1,0 +1,17 @@
+{
+  "title": "Ek protein, do blades — CRISPR ab likhne ka tool hai",
+  "slug": "crispr",
+  "genre": "explainer",
+  "language": "hinglish",
+  "voice": "piper hi_IN-pratham-medium + warm chain",
+  "length": "1:41 (101 s, 3040 frames)",
+  "aspect": "720x1280 vertical",
+  "audience": "science enthusiasts, technical detail welcome",
+  "payload": {
+    "mechanism": "guide RNA 20 letters + PAM -> Cas9 HNH and RuvC each cut one strand 3 bp from PAM -> cell repair (NHEJ off, HDR replace)",
+    "number": "30 patients, 29 with zero pain crises for a year; $2.2M per patient; 17 patients in BEAM-101; 20 base/prime trials",
+    "consequence": "the first approved CRISPR drug never fixes the broken gene; it switches fetal haemoglobin back on, and the price is the real barrier"
+  },
+  "retell": "Cas9 is a pair of blades that finds a 20-letter address, and the first CRISPR drug does not fix the broken gene at all - it switches a different one back on.",
+  "palette": ["#070b12", "#0d1420", "#35e0c8", "#ffb347", "#ff5c7a"]
+}

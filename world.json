@@ -1,0 +1,27 @@
+{
+  "format": "2D Remotion film, one camera",
+  "canvas": {"width": 720, "height": 1280, "fps": 30},
+  "palette": {
+    "ink": "#070b12", "ink2": "#0d1420", "paper": "#f4f7fb", "muted": "#8fa3bd",
+    "teal": "#35e0c8", "blue": "#5aa9ff", "amber": "#ffb347", "crimson": "#ff5c7a",
+    "green": "#4ade80", "gold": "#f5c451"
+  },
+  "bases": {"A": "#ffb347", "T": "#ff5c7a", "G": "#35e0c8", "C": "#5aa9ff"},
+  "type": {"sans": "Inter 700/800/900", "mono": "ui-monospace", "caption": "Inter 900, 54 px, lower third"},
+  "light": "one radial key from 50%/22% in the scene colour, vignette 220 px, 2.2% scanline grain",
+  "camera": "one continuous push-in across the whole film, transform driven by the absolute frame (never per shot)",
+  "sets": [
+    "helix space (01, 04)",
+    "bacterial cell (02)",
+    "sequence strip (03, 13)",
+    "repair bench (05)",
+    "award stage (06)",
+    "gene switch panel (07, 11)",
+    "blood field (08, 09, 12)",
+    "price board (10)",
+    "patient timeline (14, 15)",
+    "toolkit close (16)"
+  ],
+  "motion": "every scene enters already travelling; cuts land on narration beats; no cross-dissolve, no fade to black",
+  "captions": "burned in, Roman Hinglish, word by word, current word in teal"
+}

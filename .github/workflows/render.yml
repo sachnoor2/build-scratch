@@ -1,0 +1,74 @@
+name: render
+
+# 2D film: the picture is Remotion, not Blender. voice -> assemble -> QA.
+# notify.yml fires on this workflow's completion and wakes the agent.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Piper and the Hindi voice
+        run: |
+          mkdir -p .piper && cd .piper
+          curl -fsSL -o piper.tar.gz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
+          tar -xzf piper.tar.gz
+          ID=hi_IN-pratham-medium
+          curl -fsSL -o $ID.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/$ID.onnx"
+          curl -fsSL -o $ID.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/$ID.onnx.json"
+      - name: Narration
+        run: |
+          pip install -q imageio-ffmpeg
+          python scripts/hinglish_voice.py --script narration.json --out public/audio --piper .piper/piper/piper --voice .piper/hi_IN-pratham-medium.onnx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: |
+            public/audio
+            src/manifest.json
+
+  assemble:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice
+          path: .
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Install
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Browser
+        run: npx remotion browser ensure
+      - name: Render
+        run: npx remotion render src/index.ts Video out/video.mp4 --concurrency=3 --log=error
+      - name: QA
+        run: python3 scripts/qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video
+          path: |
+            out/video.mp4
+            qa.log
+          if-no-files-found: warn
+          retention-days: 14

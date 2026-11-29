@@ -1,0 +1,88 @@
+{
+  "fps": 30,
+  "pad": 0.5,
+  "minSeconds": 3.6,
+  "lengthScale": 1.0,
+  "scenes": [
+    {
+      "id": "01-hook",
+      "text": "तीन बिलियन अक्षर, और एक प्रोटीन जो ठीक वहीं कट लगाता है जहाँ आप कहें।",
+      "caption": "3 billion letters. Ek protein jo theek wahan kaatta hai"
+    },
+    {
+      "id": "02-setup",
+      "text": "ये बैक्टीरिया का इम्यून सिस्टम है, वायरस की याद CRISPR में स्टोर होती है।",
+      "caption": "Bacteria ka immune system — virus ki yaadein"
+    },
+    {
+      "id": "03-guide",
+      "text": "गाइड RNA बीस अक्षरों का पता है, और Cas9 पहले PAM ढूंढता है।",
+      "caption": "Guide RNA = 20 letters ka address. Pehle PAM"
+    },
+    {
+      "id": "04-cut",
+      "text": "मैच मिलते ही HNH और RuvC एक-एक स्ट्रैंड काटते हैं, PAM से तीन बेस पहले।",
+      "caption": "HNH aur RuvC — dono strands par ek-ek cut"
+    },
+    {
+      "id": "05-repair",
+      "text": "फिर सेल खुद मरम्मत करता है, जीन बंद भी हो सकता है और बदला भी।",
+      "caption": "Cell khud repair karta hai — gene off, ya replace"
+    },
+    {
+      "id": "06-nobel",
+      "text": "इसी औजार पर दो हज़ार बीस में Doudna और Charpentier को नोबेल मिला।",
+      "caption": "2020: Doudna aur Charpentier ko Nobel"
+    },
+    {
+      "id": "07-twist",
+      "text": "पर पहली दवा, Casgevy, टूटा जीन ठीक नहीं करती, वो BCL11A स्विच बंद करती है।",
+      "caption": "Casgevy toota gene theek nahi karti — switch off karti hai"
+    },
+    {
+      "id": "08-hbf",
+      "text": "स्विच बंद, फीटल हीमोग्लोबिन चालू, और सिकल सेल फिर गोल।",
+      "caption": "Fetal hemoglobin on — sickle cells gol ho jaati hain"
+    },
+    {
+      "id": "09-proof",
+      "text": "तीस मरीज़ों में उनतीस को साल भर दर्द का दौरा नहीं पड़ा।",
+      "caption": "30 mein se 29 — ek saal, zero pain crisis"
+    },
+    {
+      "id": "10-cost",
+      "text": "कीमत दो पॉइंट दो मिलियन डॉलर, ऊपर से कीमो और हफ़्तों का अस्पताल।",
+      "caption": "$2.2 million + chemo + hafton ka hospital"
+    },
+    {
+      "id": "11-base",
+      "text": "अगली पीढ़ी कैंची नहीं, पेंसिल है। बेस एडिटर एक अक्षर बदलता है।",
+      "caption": "Base editor: ek blade band, ek letter badal"
+    },
+    {
+      "id": "12-beam",
+      "text": "BEAM-101 में सत्रह मरीज़ों का सिकल हीमोग्लोबिन लगभग खत्म हो गया।",
+      "caption": "BEAM-101: 17 patients, sickle cells gayab"
+    },
+    {
+      "id": "13-prime",
+      "text": "प्राइम एडिटिंग नया सीक्वेंस सीधे DNA में लिख देती है।",
+      "caption": "Prime editing: naya sequence DNA mein likh do"
+    },
+    {
+      "id": "14-baby",
+      "text": "मई दो हज़ार पच्चीस में एक नवजात के लिए छह महीने में कस्टम एडिटर बना।",
+      "caption": "Baby KJ: 6 mahine mein custom editor"
+    },
+    {
+      "id": "15-trials",
+      "text": "जून तक बेस और प्राइम एडिटर के बीस ट्रायल चल रहे थे।",
+      "caption": "20 trials — ek bimari, ek patient, ek design"
+    },
+    {
+      "id": "16-close",
+      "text": "CRISPR अब सिर्फ़ कैंची नहीं, लिखने का औजार है। असली सवाल कीमत का है।",
+      "caption": "CRISPR = find, replace, aur nayi line likhna"
+    }
+  ]
+}
