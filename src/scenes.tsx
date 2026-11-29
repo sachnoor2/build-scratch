@@ -22,19 +22,11 @@ const Shell: React.FC<{children: React.ReactNode; glow?: string; tint?: string}>
 }) => (
   <AbsoluteFill style={{backgroundColor: tint, overflow: "hidden"}}>
     <AbsoluteFill
-      style={{background: `radial-gradient(120% 75% at 50% 22%, ${glow}26 0%, transparent 64%)`}}
-    />
-    <AbsoluteFill
       style={{
-        background:
-          "repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0px, rgba(255,255,255,.022) 1px, transparent 1px, transparent 3px)",
-        opacity: 0.5,
+        background: `radial-gradient(120% 75% at 50% 22%, ${glow}26 0%, transparent 64%), radial-gradient(90% 60% at 50% 50%, transparent 45%, rgba(0,0,0,.72) 100%)`,
       }}
     />
     {children}
-    <AbsoluteFill
-      style={{boxShadow: "inset 0 0 220px 60px rgba(0,0,0,.72)", pointerEvents: "none"}}
-    />
   </AbsoluteFill>
 );
 
@@ -63,6 +55,8 @@ const Tag: React.FC<{
 }> = ({children, color = theme.teal, style}) => (
   <div
     style={{
+      display: "inline-flex",
+      alignItems: "center",
       padding: "8px 18px",
       borderRadius: 999,
       border: `2px solid ${color}`,
@@ -235,7 +229,7 @@ const Hook: React.FC<{dur: number}> = ({dur}) => {
           alignItems: "center",
           justifyContent: "center",
           fontFamily: theme.mono,
-          fontSize: 132,
+          fontSize: 72,
           fontWeight: 700,
           letterSpacing: "-0.06em",
           color: theme.teal,
@@ -250,13 +244,13 @@ const Hook: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 150,
+          top: 170,
           left: 0,
           right: 0,
           textAlign: "center",
           fontFamily: theme.sans,
           fontWeight: 900,
-          fontSize: 66,
+          fontSize: 54,
           color: theme.paper,
           letterSpacing: "-0.02em",
           opacity: ease(ramp(f, 4, 22)),
@@ -268,10 +262,11 @@ const Hook: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          bottom: 300,
+          bottom: 430,
           left: 0,
           right: 0,
-          textAlign: "center",
+          display: "flex",
+          justifyContent: "center",
           opacity: ease(ramp(f, 26, 46)),
         }}
       >
@@ -414,25 +409,17 @@ const Setup: React.FC<{dur: number}> = ({dur}) => {
 
 const Guide: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const letters = "ATGCGTACCTGATCGGATCCAGTACGTAGCTAGCATTAGC";
-  const cell = 17.5;
-  const travel = ease(ramp(f, 6, dur - 18));
-  const shift = travel * (letters.length - 22) * cell;
-  const hotFrom = Math.round(travel * (letters.length - 22));
+  const letters = "ATGCGTACCTGATCGGATCCAGTACGTAGCTAGCATTAGCGGATCCAGTACGTAGCTAGCAT";
+  const size = 28;
+  const cell = size * 0.62;
+  const travel = ease(ramp(f, 4, dur - 14));
+  const w = 11 + Math.round(travel * 18);
+  const shift = w * cell - (360 - 10 * cell);
   const pam = ease(ramp(f, 10, 26));
   return (
     <Shell glow={theme.teal}>
       <Eyebrow>mechanism · address</Eyebrow>
-      <div
-        style={{
-          position: "absolute",
-          top: 330,
-          left: 0,
-          right: 0,
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
+      <div style={{position: "absolute", top: 330, left: 0, right: 0, display: "flex", justifyContent: "center"}}>
         <div style={{width: 720, overflow: "hidden", position: "relative", height: 64}}>
           <div style={{transform: `translateX(${-shift}px)`, display: "flex", position: "relative"}}>
             <div
@@ -440,7 +427,7 @@ const Guide: React.FC<{dur: number}> = ({dur}) => {
                 position: "absolute",
                 top: -8,
                 bottom: -8,
-                left: hotFrom * cell - 4,
+                left: w * cell - 4,
                 width: 20 * cell + 8,
                 border: `3px solid ${theme.teal}`,
                 borderRadius: 8,
@@ -448,12 +435,11 @@ const Guide: React.FC<{dur: number}> = ({dur}) => {
                 background: `${theme.teal}12`,
               }}
             />
-            <Seq letters={letters} size={30} hot={[hotFrom, hotFrom + 20]} />
+            <Seq letters={letters} size={size} hot={[w, w + 20]} />
           </div>
         </div>
       </div>
 
-      {/* guide RNA above the window */}
       <div
         style={{
           position: "absolute",
@@ -480,7 +466,7 @@ const Guide: React.FC<{dur: number}> = ({dur}) => {
         <div style={{fontFamily: theme.mono, fontSize: 26, color: theme.paper}}>20</div>
       </div>
 
-      <div style={{position: "absolute", top: 430, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: pam}}>
+      <div style={{position: "absolute", top: 430, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: pam}}>
         <Tag color={theme.amber}>PAM · NGG</Tag>
         <Tag color={theme.muted}>Cas9 first looks for PAM</Tag>
       </div>
@@ -488,7 +474,7 @@ const Guide: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 560,
+          top: 600,
           left: 60,
           right: 60,
           textAlign: "center",
@@ -545,9 +531,9 @@ const Cut: React.FC<{dur: number}> = ({dur}) => {
         <circle cx={360} cy={532} r={70 + 90 * flash} fill={theme.paper} opacity={flash * 0.55} />
       </svg>
 
-      <div style={{position: "absolute", top: 720, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: ease(ramp(f, 46, 66))}}>
+      <div style={{position: "absolute", top: 800, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: ease(ramp(f, 46, 66))}}>
         <Tag color={theme.crimson}>blunt cut</Tag>
-        <Tag color={theme.muted}>each domain cuts one strand</Tag>
+        <Tag color={theme.muted}>one strand each</Tag>
       </div>
     </Shell>
   );
@@ -576,7 +562,7 @@ const Repair: React.FC<{dur: number}> = ({dur}) => {
         </div>
       </div>
 
-      <div style={{position: "absolute", top: 700, left: 56, right: 56, opacity: b}}>
+      <div style={{position: "absolute", top: 650, left: 56, right: 56, opacity: b}}>
         <div style={{fontFamily: theme.mono, fontSize: 24, color: theme.teal, letterSpacing: "0.12em"}}>PATH 2 · HDR</div>
         <div style={{display: "flex", alignItems: "center", gap: 6, marginTop: 20}}>
           <Seq letters="GATCCAG" size={30} />
@@ -620,7 +606,7 @@ const Nobel: React.FC<{dur: number}> = ({dur}) => {
           <text y={18} textAnchor="middle" fill={theme.gold} fontFamily={theme.mono} fontSize={62} fontWeight={700}>
             2020
           </text>
-          <text y={-70} textAnchor="middle" fill={theme.muted} fontFamily={theme.mono} fontSize={20} letterSpacing="4">
+          <text y={104} textAnchor="middle" fill={theme.muted} fontFamily={theme.mono} fontSize={18} letterSpacing="3">
             NOBEL · CHEMISTRY
           </text>
         </g>
@@ -632,7 +618,7 @@ const Nobel: React.FC<{dur: number}> = ({dur}) => {
             style={{
               fontFamily: theme.sans,
               fontWeight: 800,
-              fontSize: 44,
+              fontSize: 40,
               color: theme.paper,
               opacity: ease(ramp(f, 14 + i * 10, 32 + i * 10)),
               transform: `translateY(${(1 - ease(ramp(f, 14 + i * 10, 32 + i * 10))) * 22}px)`,
@@ -642,7 +628,7 @@ const Nobel: React.FC<{dur: number}> = ({dur}) => {
           </div>
         ))}
       </div>
-      <div style={{position: "absolute", bottom: 300, left: 0, right: 0, textAlign: "center", fontFamily: theme.mono, fontSize: 24, color: theme.muted, opacity: ease(ramp(f, 40, 60))}}>
+      <div style={{position: "absolute", bottom: 360, left: 0, right: 0, textAlign: "center", fontFamily: theme.mono, fontSize: 24, color: theme.muted, opacity: ease(ramp(f, 40, 60))}}>
         eight years after the paper
       </div>
     </Shell>
@@ -655,7 +641,7 @@ const Twist: React.FC<{dur: number}> = ({dur}) => {
   const on = 1 - toggle;
   return (
     <Shell glow={theme.crimson}>
-      <Eyebrow tone={theme.crimson}>twist · what the drug actually edits</Eyebrow>
+      <Eyebrow tone={theme.crimson}>twist · what gets edited</Eyebrow>
 
       <div style={{position: "absolute", top: 250, left: 56, right: 56}}>
         <div style={{fontFamily: theme.mono, fontSize: 24, color: theme.muted, letterSpacing: "0.1em"}}>HBB — the broken gene</div>
@@ -699,7 +685,7 @@ const Twist: React.FC<{dur: number}> = ({dur}) => {
               style={{
                 position: "absolute",
                 top: 6,
-                left: 6 + (1 - on) * 76,
+                left: 6 + on * 76,
                 width: 56,
                 height: 56,
                 borderRadius: 999,
@@ -716,7 +702,7 @@ const Twist: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 780,
+          top: 720,
           left: 56,
           right: 56,
           padding: "26px 28px",
@@ -738,21 +724,22 @@ const Twist: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
-const CellShape: React.FC<{s: number; t: number; i: number}> = ({s, t, i}) => (
-  <svg
-    width={s}
-    height={s}
-    style={{transform: `rotate(${i % 2 ? 16 : -12}deg)`, opacity: 1}}
-  >
-    <circle cx={s / 2} cy={s / 2} r={s / 2 - 4} fill={`${theme.crimson}44`} stroke={theme.crimson} strokeWidth={3} opacity={1 - t} />
-    <path
-      d={`M ${s * 0.5} ${s * 0.05} A ${s * 0.45} ${s * 0.45} 0 1 0 ${s * 0.5} ${s * 0.95} A ${s * 0.4} ${s * 0.4} 0 1 1 ${s * 0.5} ${s * 0.05} Z`}
-      fill={theme.crimson}
-      opacity={0.92 * t}
-    />
-    <circle cx={s / 2} cy={s / 2} r={s / 2 - 4} fill={`${theme.crimson}33`} opacity={t} />
-  </svg>
-);
+const CellShape: React.FC<{s: number; t: number; i: number}> = ({s, t, i}) => {
+  const id = `crescent-${i}`;
+  return (
+    <svg width={s} height={s} style={{transform: `rotate(${i % 2 ? 16 : -12}deg)`}}>
+      <defs>
+        <mask id={id}>
+          <rect x={0} y={0} width={s} height={s} fill="#ffffff" />
+          <circle cx={s * 0.76} cy={s * 0.46} r={s * 0.42} fill="#000000" />
+        </mask>
+      </defs>
+      <circle cx={s / 2} cy={s / 2} r={s / 2 - 4} fill={`${theme.crimson}2a`} stroke={`${theme.crimson}88`} strokeWidth={3} opacity={1 - t} />
+      <circle cx={s / 2} cy={s / 2} r={s / 2 - 4} fill={theme.crimson} mask={`url(#${id})`} opacity={0.95 * t} />
+      <circle cx={s / 2} cy={s / 2} r={s / 2 - 4} fill="none" stroke={theme.crimson} strokeWidth={3} opacity={t} />
+    </svg>
+  );
+};
 
 const Hbf: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
@@ -764,26 +751,26 @@ const Hbf: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 260,
-          left: 90,
-          right: 90,
+          top: 250,
+          left: 80,
+          right: 80,
           display: "flex",
           flexWrap: "wrap",
-          gap: 20,
+          gap: 16,
           justifyContent: "center",
         }}
       >
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <CellShape key={i} s={180} t={Math.min(1, Math.max(0, (t - i * 0.09) * 2.4))} i={i} />
+          <CellShape key={i} s={160} t={Math.min(1, Math.max(0, (t - i * 0.09) * 2.4))} i={i} />
         ))}
       </div>
-      <div style={{position: "absolute", top: 720, left: 70, right: 70}}>
+      <div style={{position: "absolute", top: 680, left: 70, right: 70}}>
         <Bar value={bar} marker={0.3} label="fetal haemoglobin" />
       </div>
       <div
         style={{
           position: "absolute",
-          top: 860,
+          top: 820,
           left: 70,
           right: 70,
           display: "flex",
@@ -838,17 +825,16 @@ const Proof: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 400,
-          left: 80,
-          right: 80,
+          top: 470,
+          left: 0,
+          right: 0,
           display: "flex",
-          flexWrap: "wrap",
-          gap: 16,
           justifyContent: "center",
         }}
       >
+        <div style={{display: "grid", gridTemplateColumns: "repeat(10, 46px)", gap: 12}}>
         {Array.from({length: 30}).map((_, i) => {
-          const on = f > 12 + i * 1.9;
+          const on = i < 29 && f > 12 + (i * (dur - 32)) / 29;
           return (
             <div
               key={i}
@@ -872,13 +858,14 @@ const Proof: React.FC<{dur: number}> = ({dur}) => {
             </div>
           );
         })}
+        </div>
       </div>
-      <div style={{position: "absolute", top: 720, left: 60, right: 60, textAlign: "center", fontFamily: theme.sans, fontSize: 34, fontWeight: 800, color: theme.paper, opacity: ease(ramp(f, dur * 0.55, dur * 0.75)), lineHeight: 1.3}}>
+      <div style={{position: "absolute", top: 700, left: 60, right: 60, textAlign: "center", fontFamily: theme.sans, fontSize: 34, fontWeight: 800, color: theme.paper, opacity: ease(ramp(f, dur * 0.5, dur * 0.7)), lineHeight: 1.3}}>
         ek saal. ek bhi pain crisis nahi.
       </div>
-      <div style={{position: "absolute", bottom: 320, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: ease(ramp(f, dur * 0.7, dur * 0.85))}}>
+      <div style={{position: "absolute", bottom: 400, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, opacity: ease(ramp(f, dur * 0.62, dur * 0.8))}}>
         <Tag color={theme.green}>93.5%</Tag>
-        <Tag color={theme.muted}>severe vaso-occlusive events</Tag>
+        <Tag color={theme.muted}>no severe crises</Tag>
       </div>
     </Shell>
   );
@@ -894,13 +881,13 @@ const Cost: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: "absolute",
-          top: 240,
+          top: 210,
           left: 0,
           right: 0,
           textAlign: "center",
           fontFamily: theme.sans,
           fontWeight: 900,
-          fontSize: 168,
+          fontSize: 156,
           color: theme.amber,
           letterSpacing: "-0.05em",
           textShadow: `0 0 60px ${theme.amber}55`,
@@ -908,7 +895,7 @@ const Cost: React.FC<{dur: number}> = ({dur}) => {
       >
         ${price.toFixed(1)}M
       </div>
-      <div style={{position: "absolute", top: 440, left: 0, right: 0, textAlign: "center", fontFamily: theme.mono, fontSize: 26, color: theme.muted, letterSpacing: "0.1em"}}>
+      <div style={{position: "absolute", top: 430, left: 0, right: 0, textAlign: "center", fontFamily: theme.mono, fontSize: 26, color: theme.muted, letterSpacing: "0.1em"}}>
         per patient · one-time infusion
       </div>
       <div style={{position: "absolute", top: 560, left: 60, right: 60, display: "flex", flexDirection: "column", gap: 16}}>
@@ -972,7 +959,7 @@ const Base: React.FC<{dur: number}> = ({dur}) => {
       </div>
 
       <div style={{position: "absolute", top: 760, left: 60, right: 60, display: "flex", flexDirection: "column", gap: 14}}>
-        <Tag color={theme.blue}>nickase · one strand nicked, not cut</Tag>
+        <Tag color={theme.blue}>one strand nicked</Tag>
         <Tag color={theme.amber}>deaminase · C → T, A → G</Tag>
         <div style={{fontFamily: theme.sans, fontSize: 30, fontWeight: 800, color: theme.paper, opacity: ease(ramp(f, dur * 0.55, dur * 0.75)), lineHeight: 1.3}}>
           ek letter badla — poori line nahi todi
@@ -992,7 +979,8 @@ const Beam: React.FC<{dur: number}> = ({dur}) => {
       <div style={{position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: theme.sans, fontWeight: 900, fontSize: 58, color: theme.paper, letterSpacing: "-0.02em"}}>
         BEAM-101 · n = 17
       </div>
-      <div style={{position: "absolute", top: 370, left: 80, right: 80, display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center"}}>
+      <div style={{position: "absolute", top: 380, left: 0, right: 0, display: "flex", justifyContent: "center"}}>
+        <div style={{display: "grid", gridTemplateColumns: "repeat(9, 48px)", gap: 14}}>
         {Array.from({length: 17}).map((_, i) => (
           <div
             key={i}
@@ -1007,8 +995,9 @@ const Beam: React.FC<{dur: number}> = ({dur}) => {
             }}
           />
         ))}
+        </div>
       </div>
-      <div style={{position: "absolute", top: 610, left: 70, right: 70}}>
+      <div style={{position: "absolute", top: 640, left: 70, right: 70}}>
         <Bar value={bar} marker={0.6} label="fetal haemoglobin after edit" />
       </div>
       <div style={{position: "absolute", top: 760, left: 70, right: 70, fontFamily: theme.sans, fontSize: 36, fontWeight: 800, color: theme.paper, opacity: ease(ramp(f, dur * 0.45, dur * 0.65)), lineHeight: 1.28}}>
@@ -1126,9 +1115,10 @@ const Trials: React.FC<{dur: number}> = ({dur}) => {
       <div style={{position: "absolute", top: 400, left: 0, right: 0, textAlign: "center", fontFamily: theme.mono, fontSize: 26, color: theme.muted, letterSpacing: "0.14em"}}>
         BASE + PRIME EDITING TRIALS
       </div>
-      <div style={{position: "absolute", top: 520, left: 80, right: 80, display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center"}}>
+      <div style={{position: "absolute", top: 520, left: 0, right: 0, display: "flex", justifyContent: "center"}}>
+        <div style={{display: "grid", gridTemplateColumns: "repeat(5, 68px)", gap: 16}}>
         {Array.from({length: 20}).map((_, i) => {
-          const on = f > 6 + i * 1.6;
+          const on = f > 4 + (i * (dur - 26)) / 20;
           return (
             <div
               key={i}
@@ -1144,6 +1134,7 @@ const Trials: React.FC<{dur: number}> = ({dur}) => {
             />
           );
         })}
+        </div>
       </div>
       <div style={{position: "absolute", top: 830, left: 60, right: 60, textAlign: "center", fontFamily: theme.sans, fontSize: 34, fontWeight: 800, color: theme.paper, opacity: ease(ramp(f, dur * 0.5, dur * 0.7)), lineHeight: 1.3}}>
         ek bimari. ek mareez. ek design.

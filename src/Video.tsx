@@ -1,8 +1,32 @@
 import React from "react";
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from "remotion";
+import {
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  continueRender,
+  delayRender,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
 import {manifest} from "./manifest";
 import {SCENES} from "./scenes";
 import {theme} from "./theme";
+
+/* Fonts ship with the repo, so the render never depends on a font CDN. */
+const FONT_CSS = `
+@font-face {
+  font-family: "Film Sans";
+  src: url("${staticFile("fonts/NotoSans-Bold.ttf")}") format("truetype");
+  font-weight: 700 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Film Mono";
+  src: url("${staticFile("fonts/DejaVuSansMono-Bold.ttf")}") format("truetype");
+  font-weight: 700 900;
+  font-style: normal;
+}
+`;
 
 /* One camera for the whole film: the transform is a function of the ABSOLUTE frame, so motion
    carries through every cut instead of resetting per scene. */
@@ -30,7 +54,7 @@ const Captions: React.FC = () => {
     if (frame >= at && frame < end && scene.caption) {
       const local = frame - at;
       const words = scene.caption.split(" ");
-      const shown = Math.min(words.length, Math.ceil((local / scene.frames) * (words.length + 1)));
+      const shown = Math.min(words.length, Math.ceil((local / (scene.frames * 0.62)) * words.length));
       return (
         <AbsoluteFill
           style={{
@@ -73,9 +97,21 @@ const Progress: React.FC = () => {
 };
 
 export const Video: React.FC = () => {
+  const [handle] = React.useState(() => delayRender("fonts"));
+  React.useEffect(() => {
+    const done = () => continueRender(handle);
+    Promise.all([
+      document.fonts.load('700 40px "Film Sans"'),
+      document.fonts.load('700 40px "Film Mono"'),
+    ])
+      .then(done)
+      .catch(done);
+  }, [handle]);
+
   let cursor = 0;
   return (
     <AbsoluteFill style={{backgroundColor: theme.ink}}>
+      <style dangerouslySetInnerHTML={{__html: FONT_CSS}} />
       <Camera>
         {manifest.scenes.map((scene) => {
           const from = cursor;

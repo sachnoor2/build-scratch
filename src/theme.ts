@@ -1,7 +1,3 @@
-import {loadFont} from "@remotion/google-fonts/Inter";
-
-const inter = loadFont("normal", {weights: ["700", "800", "900"], subsets: ["latin"]});
-
 export const theme = {
   ink: "#070b12",
   ink2: "#0d1420",
@@ -13,10 +9,10 @@ export const theme = {
   crimson: "#ff5c7a",
   green: "#4ade80",
   gold: "#f5c451",
-  sans: `${inter.fontFamily}, system-ui, sans-serif`,
-  mono: "ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', monospace",
+  sans: "'Film Sans', system-ui, sans-serif",
+  mono: "'Film Mono', 'DejaVu Sans Mono', monospace",
   caption: {
-    fontFamily: `${inter.fontFamily}, system-ui, sans-serif`,
+    fontFamily: "'Film Sans', system-ui, sans-serif",
     fontWeight: 900,
     fontSize: 54,
     color: "#ffffff",
