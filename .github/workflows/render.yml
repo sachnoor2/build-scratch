@@ -1,66 +1,112 @@
 name: render
 
-# 2D film: the picture is Remotion, not Blender. voice -> assemble -> QA.
-# notify.yml fires on this workflow's completion and wakes the agent.
+# Blender film: build the world once, benchmark it, shard the frames, render Cycles on runners,
+# then assemble with Remotion (frames + narration + captions) and run the QA gate.
+# Starts on a push to .render/ because this App can push but cannot dispatch.
 
 on:
+  push:
+    branches: [crispr]
+    paths: [".render/**"]
   workflow_dispatch:
 
 jobs:
-  voice:
+  world:
     runs-on: ubuntu-latest
+    outputs:
+      spf: ${{ steps.bench.outputs.spf }}
+      total: ${{ steps.total.outputs.total }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Piper and the Hindi voice
+      - name: Blender and ffmpeg
         run: |
-          mkdir -p .piper && cd .piper
-          curl -fsSL -o piper.tar.gz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
-          tar -xzf piper.tar.gz
-          ID=hi_IN-pratham-medium
-          curl -fsSL -o $ID.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/$ID.onnx"
-          curl -fsSL -o $ID.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/$ID.onnx.json"
-      - name: Narration
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg
+          blender --version | head -2
+      - name: Build the world
         run: |
-          pip install -q imageio-ffmpeg
-          python scripts/hinglish_voice.py --script narration.json --out public/audio --piper .piper/piper/piper --voice .piper/hi_IN-pratham-medium.onnx
+          TOTAL=$(python3 -c "import json;print(json.load(open('shotlist.json'))['totalFrames'])")
+          blender -b -P scenes/build_world.py -- --out scenes/world.blend --frames $TOTAL --shotlist shotlist.json
+      - id: total
+        run: echo "total=$(python3 -c "import json;print(json.load(open('shotlist.json'))['totalFrames'])")" >> "$GITHUB_OUTPUT"
+      - name: Benchmark
+        id: bench
+        run: |
+          OUT=$(blender -b scenes/world.blend -P scenes/benchmark.py -- --camera cam-macro --frames 4 --samples 32 2>&1 | grep SECONDS_PER_FRAME)
+          echo "measured: $OUT"
+          SPF=$(echo "$OUT" | awk '{print $2}')
+          echo "spf=$SPF" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: voice
-          path: |
-            public/audio
-            src/manifest.json
+          name: world
+          path: scenes/world.blend
+          retention-days: 7
+
+  plan:
+    needs: world
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          echo "spf=${{ needs.world.outputs.spf }} total=${{ needs.world.outputs.total }}"
+          echo "shards=$(python3 scripts/plan_shards.py --seconds-per-frame ${{ needs.world.outputs.spf }} --json)" >> "$GITHUB_OUTPUT"
+      - run: cat shards.json
+
+  render:
+    needs: [world, plan]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+      - uses: actions/download-artifact@v4
+        with:
+          name: world
+          path: scenes
+      - name: Render shard
+        run: python3 scripts/render_shard.py --start ${{ matrix.shard.start }} --end ${{ matrix.shard.end }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frames-${{ matrix.shard.index }}
+          path: public/out/frame_*.png
+          if-no-files-found: warn
+          retention-days: 7
 
   assemble:
-    needs: voice
+    needs: [world, render]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - uses: actions/download-artifact@v4
         with:
-          name: voice
-          path: .
-      - name: Tools
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          pattern: frames-*
+          merge-multiple: true
+          path: public/out
       - name: Install
         run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - name: Typecheck
-        run: npx tsc --noEmit
-      - name: Browser
-        run: npx remotion browser ensure
-      - name: Render
-        run: npx remotion render src/index.ts Video out/video.mp4 --concurrency=3 --log=error
+      - run: npx tsc --noEmit
+      - name: Verify the sequence
+        run: python3 scripts/stitch.py --verify-only
+      - name: Assemble
+        run: python3 scripts/stitch.py
       - name: QA
         run: python3 scripts/qa.py
       - uses: actions/upload-artifact@v4

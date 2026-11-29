@@ -4,128 +4,118 @@
   "engine": "piper+warm-chain",
   "voice": "hi_IN-pratham-medium.onnx",
   "music": false,
-  "totalFrames": 3040,
+  "totalFrames": 3441,
   "scenes": [
     {
       "id": "01-hook",
-      "seconds": 5.886,
-      "frames": 192,
-      "caption": "3 billion letters. Ek protein jo theek wahan kaatta hai",
+      "seconds": 7.48,
+      "frames": 239,
+      "caption": "3 billion letters, aur ek protein jo aapke kehne par kaatta hai",
       "lexicon": []
     },
     {
       "id": "02-setup",
-      "seconds": 5.7,
-      "frames": 186,
-      "caption": "Bacteria ka immune system — virus ki yaadein",
+      "seconds": 7.679,
+      "frames": 245,
+      "caption": "Bacteria ka defence system — virus ka DNA save",
       "lexicon": []
     },
     {
       "id": "03-guide",
-      "seconds": 6.141,
-      "frames": 199,
+      "seconds": 8.12,
+      "frames": 259,
       "caption": "Guide RNA = 20 letters ka address. Pehle PAM",
       "lexicon": []
     },
     {
       "id": "04-cut",
-      "seconds": 6.931,
-      "frames": 223,
-      "caption": "HNH aur RuvC — dono strands par ek-ek cut",
-      "lexicon": [
-        "बेस -> बॅस"
-      ]
+      "seconds": 8.479,
+      "frames": 269,
+      "caption": "HNH upar, RuvC neeche — ek saath cut",
+      "lexicon": []
     },
     {
       "id": "05-repair",
-      "seconds": 6.271,
-      "frames": 203,
-      "caption": "Cell khud repair karta hai — gene off, ya replace",
-      "lexicon": [
-        "सेल -> सॅल"
-      ]
+      "seconds": 8.902,
+      "frames": 282,
+      "caption": "Cell khud jodta hai — off, ya replace",
+      "lexicon": []
     },
     {
       "id": "06-nobel",
-      "seconds": 5.342,
-      "frames": 175,
+      "seconds": 4.506,
+      "frames": 150,
       "caption": "2020: Doudna aur Charpentier ko Nobel",
       "lexicon": []
     },
     {
       "id": "07-twist",
-      "seconds": 7.687,
-      "frames": 246,
-      "caption": "Casgevy toota gene theek nahi karti — switch off karti hai",
+      "seconds": 8.595,
+      "frames": 273,
+      "caption": "Casgevy toota gene chhooti bhi nahi",
       "lexicon": []
     },
     {
       "id": "08-hbf",
-      "seconds": 5.189,
-      "frames": 171,
-      "caption": "Fetal hemoglobin on — sickle cells gol ho jaati hain",
-      "lexicon": [
-        "सेल -> सॅल"
-      ]
+      "seconds": 5.249,
+      "frames": 172,
+      "caption": "Fetal haemoglobin wapas — cell gol",
+      "lexicon": []
     },
     {
       "id": "09-proof",
-      "seconds": 4.609,
-      "frames": 153,
-      "caption": "30 mein se 29 — ek saal, zero pain crisis",
+      "seconds": 4.924,
+      "frames": 163,
+      "caption": "30 mein 29 — saal bhar zero crisis",
       "lexicon": []
     },
     {
       "id": "10-cost",
-      "seconds": 5.574,
-      "frames": 182,
-      "caption": "$2.2 million + chemo + hafton ka hospital",
+      "seconds": 6.598,
+      "frames": 213,
+      "caption": "$2.2 million + chemo + weeks in hospital",
       "lexicon": []
     },
     {
       "id": "11-base",
-      "seconds": 6.505,
-      "frames": 210,
-      "caption": "Base editor: ek blade band, ek letter badal",
-      "lexicon": [
-        "बेस -> बॅस"
-      ]
+      "seconds": 6.449,
+      "frames": 208,
+      "caption": "Base editor: ek blade off, ek letter badla",
+      "lexicon": []
     },
     {
       "id": "12-beam",
-      "seconds": 5.737,
-      "frames": 187,
-      "caption": "BEAM-101: 17 patients, sickle cells gayab",
+      "seconds": 5.365,
+      "frames": 176,
+      "caption": "BEAM-101: 17 patients, sickle gone",
       "lexicon": []
     },
     {
       "id": "13-prime",
-      "seconds": 4.539,
-      "frames": 151,
-      "caption": "Prime editing: naya sequence DNA mein likh do",
+      "seconds": 4.795,
+      "frames": 159,
+      "caption": "Prime editing: DNA mein naya sequence",
       "lexicon": []
     },
     {
       "id": "14-baby",
-      "seconds": 5.793,
-      "frames": 189,
+      "seconds": 6.761,
+      "frames": 218,
       "caption": "Baby KJ: 6 mahine mein custom editor",
       "lexicon": []
     },
     {
       "id": "15-trials",
-      "seconds": 4.539,
-      "frames": 151,
-      "caption": "20 trials — ek bimari, ek patient, ek design",
-      "lexicon": [
-        "बेस -> बॅस"
-      ]
+      "seconds": 7.54,
+      "frames": 241,
+      "caption": "20 trials — ek bimari, ek patient",
+      "lexicon": []
     },
     {
       "id": "16-close",
-      "seconds": 6.89,
-      "frames": 222,
-      "caption": "CRISPR = find, replace, aur nayi line likhna",
+      "seconds": 5.288,
+      "frames": 174,
+      "caption": "CRISPR = likhne ka tool. Sawaal: keemat?",
       "lexicon": []
     }
   ]
