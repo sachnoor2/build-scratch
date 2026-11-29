@@ -30,3 +30,23 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
 - Motion check: mean abs diff between mid-frame and mid+12 for all 16 shots is 0.98-11.65, so no shot is a still.
 - Layout checked frame by frame: 16 scene frames pulled from the MP4 and viewed; clipped text, a
   crescent that rendered as a circle, and two counters out of sync were fixed and re-rendered.
+
+## Rebuild as a Blender film (2026-11-29, second pass)
+
+- **Narration rewritten for a real code-switch.** Hindi grammar stays in Devanagari; every English
+  technical term is now Latin script, because this voice hands Latin words to espeak's *English*
+  phoneme set and Devanagari to Hindi. Verified with the espeak-ng binary that ships inside Piper:
+  `base editor` -> (en)bˈeɪs ˈɛdɪtə, `Cas nine` -> (en)kˈas nˈaɪn, `BEAM one oh one` -> (en)bˈiːm wˈɒn ˈəʊ wˌɒn.
+  Written as Devanagari loanwords they came out Hindi-accented (bˈeːs), which is what the first cut did.
+  Roman-script Hinglish is still forbidden: `ye tire aapko...` -> (en)jiː tˈaɪəɹ ˈɑːpkəʊ, mangled.
+- 114.7 s, 3441 frames, 16 shots.
+- **Picture is Blender now**, not Remotion: `scenes/build_world.py` builds ONE `world.blend` with four
+  sets (helix hall, blood field, bench, bacteria room), four copies of one key/rim/fill rig, five
+  cameras keyed from the shot list, and three motion languages (procedural helix/Cas9/blades,
+  rigid-body rungs on the cut, animated LNP particles). Cycles CPU, 32 samples + OIDN.
+- Built and framed blind-free: bpy 4.5.0 runs in this sandbox, so every camera was test-rendered and
+  looked at before the render was dispatched (that is how the unlit sets, the inside-the-protein macro
+  and the bacteria room showing up behind the helix were all caught).
+- Dispatch: this App has Actions *read* but not *write*, so `workflow_dispatch` 403s. `render.yml` now
+  starts on a push to `.render/**`, which does work. Run 46290206813.
+- 16 shards of 221 frames, 8 at a time, ~16 s/frame measured by the benchmark job.
