@@ -50,3 +50,5 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
 - Dispatch: this App has Actions *read* but not *write*, so `workflow_dispatch` 403s. `render.yml` now
   starts on a push to `.render/**`, which does work. Run 46290206813.
 - 16 shards of 221 frames, 8 at a time, ~16 s/frame measured by the benchmark job.
+
+- 2026-11-30: delivered: run 46290206813
