@@ -1,5 +1,8 @@
 # video-crispr
 
+> **Check the camera pass, run 46342795824.** Run 46290206813's MP4 (camera-static cut) is superseded and
+> must not be re-delivered; the file to QA and deliver is the `video` artifact of 46342795824.
+
 **Brief:** "a new video on a ground breaking scientific concept" -> CRISPR gene editing.
 Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
 
