@@ -78,3 +78,20 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
   eased speed curve is exact whatever the f-curve interpolation is, and the build no longer reads
   `Action.fcurves` at all. Re-dispatched. Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
   render for QA and delivery.
+
+## Delivered (2026-12-01)
+
+- Run **46342795824** (camera pass) completed success: 25/25 jobs (world, plan, 23 shards, assemble).
+- `video` artifact downloaded, `scripts/qa.py` re-run against it locally: **PASS** — h264 + aac,
+  duration 114.71 s vs 114.70 s expected, audio mean -21.4 dB / peak -5.9 dB, 0 black segments,
+  43 short silences (deliberate beats).
+  Note: the sandbox has no `ffmpeg`/`ffprobe`, so ffmpeg came from `imageio-ffmpeg` and ffprobe from a
+  small PyAV-backed stand-in that prints the same key=value fields; `qa.py` itself was not modified.
+- Frames pulled from the MP4 at the midpoint of all 16 shots and viewed: subjects lit and clear,
+  captions inside the 70-86% band with no clipping, no broken geometry, no still frames.
+  The four bench shots (10-cost, 13-prime, 14-baby, 15-trials) are still loose — props sit at the
+  frame edges with a wide dead middle. Legible, so shipped; a tighter bench dolly is the next polish
+  if this cut is ever revised.
+- Delivered to the user as `crispr-blender.mp4` (720x1280, 30 fps, 114.7 s, 28.9 MB).
+
+delivered: run 46342795824
