@@ -69,5 +69,5 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
 - Framing re-checked on 25%-res test renders of all 16 shots, three rounds: subjects lifted clear of
   the caption band (captions sit at 70-86% of frame height, `src/Video.tsx`), the phage room and the
   bench props brought in from wide-and-empty.
-- Status: re-dispatched. Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
+- Dispatch: run 46342217573 (push to `.render/`). Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
   render for QA and delivery.
