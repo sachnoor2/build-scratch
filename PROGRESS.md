@@ -51,4 +51,23 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
   starts on a push to `.render/**`, which does work. Run 46290206813.
 - 16 shards of 221 frames, 8 at a time, ~16 s/frame measured by the benchmark job.
 
-- 2026-11-30: delivered: run 46290206813
+
+## Camera pass (2026-11-30, third pass)
+
+- **Why:** the delivered cut read as locked-off stills. Cause found in `scenes/build_world.py`: each
+  camera was keyed **three times across every shot it owned**, so one shot inherited a sliver of one
+  slow drift (cam-bench: keys at 2052 / 2659 / 3266, i.e. 1.4 units of travel over 1214 frames).
+- **Fix:** a per-shot camera grammar. Every shot now owns a full move keyed densely (every 2-3 frames,
+  LINEAR between keys so the speed curve is exact) across that shot's own frames, with an azimuth
+  sweep, a dolly radius, a crane height, a roll, an animated lens and a DOF focus pull. Six ramps:
+  `out` (whip in off the cut), `snap` (most travel in the first third), `in` (build into the next cut),
+  `crash` (accelerate hard into the end), `inout` (travel), `lin` (constant orbit).
+- Measured travel per shot, before -> after: 1.4 over four bench shots -> 1.6-5.5 per bench shot;
+  helix shots 11.7-16.5 units; fastest frame-to-frame step 0.28 units (8.3 units/s at 30 fps).
+- Helix spin re-keyed: 120 deg by frame 238 (a fast opening turn), 300 deg by the end, so the set keeps
+  its old slow rotation after the cut and the rung sim sees less drag than the 220 deg cut did.
+- Framing re-checked on 25%-res test renders of all 16 shots, three rounds: subjects lifted clear of
+  the caption band (captions sit at 70-86% of frame height, `src/Video.tsx`), the phage room and the
+  bench props brought in from wide-and-empty.
+- Status: re-dispatched. Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
+  render for QA and delivery.

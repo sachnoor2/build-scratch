@@ -20,7 +20,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ap = argparse.ArgumentParser()
@@ -401,28 +401,117 @@ cam_bench = camera("cam-bench", 38)
 
 import json as _json
 _sl = _json.load(open(a.shotlist))
-PATHS = {
-    "cam-helix": (((0.0, -10.4, 0.0), (0, 0, 0.4)), ((0.4, -9.0, 1.0), (0, 0, 0.8)), ((-0.4, -7.6, 3.4), (0, 0, 2.8))),
-    "cam-phage": (((0.0, -51.4, 2.2), (0, -60, 0.2)), ((0.8, -52.0, 2.4), (0, -60, 0.3)), ((1.4, -52.8, 2.6), (0, -60, 0.4))),
-    "cam-macro": (((2.6, -8.2, 1.0), (0, 0, 1.0)), ((1.2, -7.0, 1.2), (0, 0, 1.0)), ((-0.8, -6.2, 1.5), (0, 0, 1.1))),
-    "cam-blood": (((16.0, -9.6, 0.8), (16, 0, 0.2)), ((16.8, -8.2, 1.4), (16, 0, 0.2)), ((17.6, -6.8, 1.9), (16, 0, 0.3))),
-    "cam-bench": (((-15.0, -10.4, 3.0), (-14.8, 0, 0.0)), ((-14.4, -8.6, 2.2), (-14.8, 0, 0.0)), ((-13.6, -7.2, 1.6), (-14.6, 0, 0.0))),
+
+# ---------------------------------------------------------------- camera grammar
+# One move per shot, keyed across that shot only.
+#
+# The first cut keyed each camera THREE times across every shot it owned (cam-bench: keys at 2052,
+# 2659, 3266 - 1214 frames for 1.4 units of travel). A shot therefore inherited a sliver of one slow
+# drift and read as a locked-off still. Here each shot owns its whole move: an azimuth sweep, a radius
+# (dolly), a height (crane), a lens, and a speed ramp, all keyed densely across that shot's own frames.
+#
+#   out    fast off the cut, settling into the line   - whip-in
+#   snap   most of the travel in the first third      - hard whip
+#   in     slow, then accelerating into the next cut  - build / push
+#   crash  accelerating hard into the end             - crane up, pull-back reveal
+#   inout  eased both ends                            - travel
+#   lin    constant speed                             - orbit
+ANCHOR = {
+    "cam-helix": Vector((0.0, 0.0, 1.2)),
+    "cam-phage": Vector((0.0, -60.0, 0.6)),
+    "cam-macro": Vector((0.0, 0.0, 1.1)),
+    "cam-blood": Vector((16.0, 0.0, 0.5)),
+    "cam-bench": Vector((-14.8, 0.0, 0.6)),
 }
 CAMS = {"cam-helix": cam_helix, "cam-phage": cam_phage, "cam-macro": cam_macro,
         "cam-blood": cam_blood, "cam-bench": cam_bench}
-for name, cam in CAMS.items():
-    used = [sh for sh in _sl["shots"] if sh["camera"] == name]
-    if not used:
+
+# shot -> camera, az0, az1 (deg), r0, r1, h0, h1, tz0, tz1, roll0, roll1 (deg), lens0, lens1, ease
+MOVES = {
+    "01-hook":   ("cam-helix", -16,  30, 13.5,  8.5, -0.8, 5.0, 0.8, 1.8,  0,  5, 26, 42, "out"),
+    "02-setup":  ("cam-phage",  -8,  16, 22.0, 12.0,  1.4, 3.0, 1.4, 1.6,  0, -3, 44, 55, "inout"),
+    "03-guide":  ("cam-macro", -34,   8,  9.2,  6.4,  0.6, 2.4, 0.8, 1.0,  2, -2, 50, 62, "out"),
+    "04-cut":    ("cam-macro", -20,  40, 12.0,  7.5,  2.0, 0.8, 1.2, 0.9,  0,  8, 45, 60, "snap"),
+    "05-repair": ("cam-macro",  34,  -6,  6.5, 10.5,  0.9, 2.8, 0.9, 1.3,  6,  0, 62, 46, "in"),
+    "06-nobel":  ("cam-helix", -10,  22,  9.5,  7.0, -0.5, 8.0, 1.0, 2.6,  0,  6, 30, 38, "crash"),
+    "07-twist":  ("cam-macro", -40,  52,  8.6,  7.6,  1.6, 2.2, 0.8, 0.8, -4,  4, 50, 56, "lin"),
+    "08-hbf":    ("cam-blood", -22,  14, 10.5,  8.0,  0.5, 2.6, 0.4, 0.6,  0,  3, 42, 50, "out"),
+    "09-proof":  ("cam-blood",  10, -16, 14.0,  6.2,  2.6, 0.9, 0.6, 0.4,  3, -2, 40, 56, "snap"),
+    "10-cost":   ("cam-bench", -30,   6,  4.2,  3.2,  0.9, 2.2, 0.12, 0.10, 0,  4, 36, 42, "out"),
+    "11-base":   ("cam-macro",  18,  -8, 10.0,  7.5, -0.4, 6.0, 1.0, 2.0,  0,  7, 40, 46, "crash"),
+    "12-beam":   ("cam-blood", -46,  26,  8.6,  7.0,  0.8, 2.2, 0.5, 0.5,  2, -4, 44, 48, "lin"),
+    "13-prime":  ("cam-bench", -14,  10,  3.6,  3.0,  1.4, 1.0, 0.12, 0.10, 0, -3, 40, 46, "out"),
+    "14-baby":   ("cam-bench",   6, -22,  3.8,  3.4,  0.4, 3.2, 0.12, 0.15, 3,  0, 38, 44, "crash"),
+    "15-trials": ("cam-bench", -24,  18,  3.0,  7.0,  1.2, 2.0, 0.12, 0.12, 0,  5, 44, 34, "in"),
+    "16-close":  ("cam-helix",  24, -58,  6.6, 12.5,  0.6, 7.6, 1.4, 2.6,  4, -6, 46, 30, "inout"),
+}
+
+
+def ramp(kind, u):
+    u = min(1.0, max(0.0, u))
+    if kind == "out":
+        return 1.0 - (1.0 - u) ** 2.6
+    if kind == "snap":
+        return 1.0 - (1.0 - u) ** 4.5
+    if kind == "in":
+        return u ** 2.6
+    if kind == "crash":
+        return u ** 3.4
+    if kind == "lin":
+        return u
+    return u * u * (3.0 - 2.0 * u)          # inout
+
+
+def place(cam, frame, anchor, az, r, h, tz, roll, lens):
+    a_ = math.radians(az)
+    loc = Vector((anchor.x + r * math.sin(a_), anchor.y - r * math.cos(a_), anchor.z + h))
+    cam.location = loc
+    cam.keyframe_insert("location", frame=frame)
+    tgt = Vector((anchor.x, anchor.y, anchor.z + tz))
+    d = tgt - loc
+    q = d.to_track_quat("-Z", "Y")
+    if roll:
+        q = q @ Quaternion((0.0, 0.0, 1.0), math.radians(roll))
+    cam.rotation_euler = q.to_euler()
+    cam.keyframe_insert("rotation_euler", frame=frame)
+    cam.data.lens = lens
+    cam.data.keyframe_insert("lens", frame=frame)
+    cam.data.dof.focus_distance = d.length
+    cam.data.dof.keyframe_insert("focus_distance", frame=frame)
+
+
+def lerp(p, q, t):
+    return p + (q - p) * t
+
+
+for sh in _sl["shots"]:
+    spec = MOVES.get(sh["id"])
+    if not spec:
         continue
-    lo = min(sh["start"] for sh in used)
-    hi = max(sh["end"] for sh in used)
-    (pa, ta), (pb, tb), (pc, tc) = PATHS[name]
-    key_cam(cam, [(lo, pa, ta), ((lo + hi) // 2, pb, tb), (hi, pc, tc)])
+    (cname, az0, az1, r0, r1, h0, h1, tz0, tz1, ro0, ro1, ln0, ln1, ease) = spec
+    cam = CAMS[cname]
+    anchor = ANCHOR[cname]
+    lo, hi = sh["start"], sh["end"]
+    step = 2 if ease in ("snap", "crash") else 3
+    frames = list(range(lo, hi, step)) + [hi]
+    for f in frames:
+        u = ramp(ease, (f - lo) / max(1, hi - lo))
+        place(cam, f, anchor,
+              lerp(az0, az1, u), lerp(r0, r1, u), lerp(h0, h1, u),
+              lerp(tz0, tz1, u), lerp(ro0, ro1, u), lerp(ln0, ln1, u))
+
+for cam in CAMS.values():
+    if not cam.animation_data or not cam.animation_data.action:
+        continue
+    for fc in cam.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
 
 scene.camera = cam_helix
 
 # ================================================================ animation
-for frame, rot in ((1, 0.0), (a.frames, math.radians(220))):
+for frame, rot in ((1, 0.0), (238, math.radians(120)), (690, math.radians(180)),
+                   (a.frames, math.radians(300))):
     SET_A.rotation_euler = (0, 0, rot)
     SET_A.keyframe_insert("rotation_euler", frame=frame)
 
