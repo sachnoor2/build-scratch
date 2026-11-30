@@ -437,10 +437,10 @@ MOVES = {
     "07-twist":  ("cam-macro", -40,  52,  8.6,  7.6,  1.6, 2.2, 0.8, 0.8, -4,  4, 50, 56, "lin"),
     "08-hbf":    ("cam-blood", -22,  14, 10.5,  8.0,  0.5, 2.6, 0.4, 0.6,  0,  3, 42, 50, "out"),
     "09-proof":  ("cam-blood",  10, -16, 14.0,  6.2,  2.6, 0.9, 0.6, 0.4,  3, -2, 40, 56, "snap"),
-    "10-cost":   ("cam-bench", -30,   6,  4.2,  3.2,  0.9, 2.2, 0.12, 0.10, 0,  4, 36, 42, "out"),
+    "10-cost":   ("cam-bench", -34,  16,  4.2,  3.0,  0.9, 2.2, 0.12, 0.10, 0,  4, 36, 42, "out"),
     "11-base":   ("cam-macro",  18,  -8, 10.0,  7.5, -0.4, 6.0, 1.0, 2.0,  0,  7, 40, 46, "crash"),
     "12-beam":   ("cam-blood", -46,  26,  8.6,  7.0,  0.8, 2.2, 0.5, 0.5,  2, -4, 44, 48, "lin"),
-    "13-prime":  ("cam-bench", -14,  10,  3.6,  3.0,  1.4, 1.0, 0.12, 0.10, 0, -3, 40, 46, "out"),
+    "13-prime":  ("cam-bench", -22,  23,  3.6,  3.0,  1.4, 1.0, 0.12, 0.10, 0, -3, 40, 46, "out"),
     "14-baby":   ("cam-bench",   6, -22,  3.8,  3.4,  0.4, 3.2, 0.12, 0.15, 3,  0, 38, 44, "crash"),
     "15-trials": ("cam-bench", -24,  18,  3.0,  7.0,  1.2, 2.0, 0.12, 0.12, 0,  5, 44, 34, "in"),
     "16-close":  ("cam-helix",  24, -58,  6.6, 12.5,  0.6, 7.6, 1.4, 2.6,  4, -6, 46, 30, "inout"),
@@ -492,20 +492,15 @@ for sh in _sl["shots"]:
     cam = CAMS[cname]
     anchor = ANCHOR[cname]
     lo, hi = sh["start"], sh["end"]
-    step = 2 if ease in ("snap", "crash") else 3
+    # one key per frame: the eased speed curve is then exact whatever the f-curve interpolation
+    # is, and the build no longer touches Action.fcurves (removed in Blender 5.0's slotted actions)
+    step = 1
     frames = list(range(lo, hi, step)) + [hi]
     for f in frames:
         u = ramp(ease, (f - lo) / max(1, hi - lo))
         place(cam, f, anchor,
               lerp(az0, az1, u), lerp(r0, r1, u), lerp(h0, h1, u),
               lerp(tz0, tz1, u), lerp(ro0, ro1, u), lerp(ln0, ln1, u))
-
-for cam in CAMS.values():
-    if not cam.animation_data or not cam.animation_data.action:
-        continue
-    for fc in cam.animation_data.action.fcurves:
-        for kp in fc.keyframe_points:
-            kp.interpolation = "LINEAR"
 
 scene.camera = cam_helix
 

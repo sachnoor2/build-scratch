@@ -69,5 +69,9 @@ Hinglish, science enthusiasts, 1.5-2 min, 720x1280 vertical.
 - Framing re-checked on 25%-res test renders of all 16 shots, three rounds: subjects lifted clear of
   the caption band (captions sit at 70-86% of frame height, `src/Video.tsx`), the phage room and the
   bench props brought in from wide-and-empty.
-- Dispatch: run 46342217573 (push to `.render/`). Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
+- Dispatch: run 46342217573 failed in `world` — `AttributeError: 'Action' object has no attribute 'fcurves'`.
+  CI's apt Blender is now **5.0.1** and 5.0 removed `Action.fcurves` (slotted actions). The old code never
+  touched it, which is why the first cut built fine. Fix: cameras are now keyed **every frame**, so the
+  eased speed curve is exact whatever the f-curve interpolation is, and the build no longer reads
+  `Action.fcurves` at all. Re-dispatched. Camera-static cut (run 46290206813) is superseded; awaiting the camera pass
   render for QA and delivery.
